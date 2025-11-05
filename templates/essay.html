@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Essay Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .form-card, .essay-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .form-card {
+            position: sticky;
+            top: 2rem;
+        }
+
+        .form-card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #555;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .word-count-display {
+            font-size: 0.9rem;
+            color: #667eea;
+            margin-top: 0.25rem;
+            font-weight: 500;
+        }
+
+        button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .essay-card {
+            min-height: 400px;
+        }
+
+        .essay-card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #667eea;
+        }
+
+        #essayOutput {
+            font-family: 'Merriweather', serif;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        #essayOutput h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: #333;
+            font-weight: 700;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 0.5rem;
+        }
+
+        #essayOutput p {
+            margin-bottom: 1.5rem;
+            text-align: justify;
+            font-size: 1.05rem;
+        }
+
+        .placeholder {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #999;
+        }
+
+        .placeholder svg {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 1.5rem;
+            opacity: 0.3;
+        }
+
+        .placeholder h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: #666;
+        }
+
+        .placeholder p {
+            font-size: 1rem;
+            color: #999;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .essay-meta {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 0.25rem;
+        }
+
+        .meta-value {
+            color: #666;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .action-buttons button {
+            flex: 1;
+            padding: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 25px rgba(108, 117, 125, 0.4);
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .form-card {
+                position: static;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✍️ Essay Generator</h1>
+            <p class="subtitle">Create well-structured essays on any topic in seconds</p>
+        </header>
+
+        <div class="main-content">
+            <div class="form-card">
+                <h2>Essay Parameters</h2>
+                
+                <div class="info-box">
+                    Fill in the details below to generate a custom essay tailored to your needs.
+                </div>
+
+                <form id="essayForm">
+                    <div class="form-group">
+                        <label for="topic">Essay Topic *</label>
+                        <input 
+                            type="text" 
+                            id="topic" 
+                            name="topic" 
+                            placeholder="e.g., The Impact of Technology on Education"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="essayType">Essay Type *</label>
+                        <select id="essayType" name="essayType" required>
+                            <option value="expository">Expository (Informative)</option>
+                            <option value="argumentative">Argumentative (Persuasive)</option>
+                            <option value="descriptive">Descriptive</option>
+                            <option value="narrative">Narrative (Story-based)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="wordCount">Target Word Count</label>
+                        <input 
+                            type="range" 
+                            id="wordCount" 
+                            name="wordCount" 
+                            min="500" 
+                            max="2000" 
+                            step="100" 
+                            value="800"
+                            style="width: 100%;"
+                        >
+                        <div class="word-count-display">
+                            <span id="wordCountValue">800</span> words
+                        </div>
+                    </div>
+
+                    <button type="submit" id="generateBtn">
+                        Generate Essay
+                    </button>
+                </form>
+            </div>
+
+            <div class="essay-card">
+                <h2>Generated Essay</h2>
+                <div id="essayOutput">
+                    <div class="placeholder">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <h3>No Essay Yet</h3>
+                        <p>Fill in the form and click "Generate Essay" to create your custom essay</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Update word count display
+        const wordCountSlider = document.getElementById('wordCount');
+        const wordCountValue = document.getElementById('wordCountValue');
+        
+        wordCountSlider.addEventListener('input', function() {
+            wordCountValue.textContent = this.value;
+        });
+
+        // Handle form submission
+        document.getElementById('essayForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const topic = document.getElementById('topic').value;
+            const wordCount = document.getElementById('wordCount').value;
+            const essayType = document.getElementById('essayType').value;
+            const generateBtn = document.getElementById('generateBtn');
+            const essayOutput = document.getElementById('essayOutput');
+            
+            // Show loading state
+            generateBtn.disabled = true;
+            generateBtn.textContent = 'Generating...';
+            essayOutput.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Crafting your essay...</p>
+                </div>
+            `;
+            
+            try {
+                const response = await fetch('/generate-essay', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        topic: topic,
+                        wordCount: wordCount,
+                        essayType: essayType
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to generate essay');
+                }
+                
+                const data = await response.json();
+                
+                // Display the essay with metadata
+                const essayTypeNames = {
+                    'expository': 'Expository',
+                    'argumentative': 'Argumentative',
+                    'descriptive': 'Descriptive',
+                    'narrative': 'Narrative'
+                };
+                
+                essayOutput.innerHTML = `
+                    <div class="essay-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Type</span>
+                            <span class="meta-value">${essayTypeNames[data.essayType]}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Target Words</span>
+                            <span class="meta-value">${data.wordCount}</span>
+                        </div>
+                    </div>
+                    ${data.essay}
+                    <div class="action-buttons">
+                        <button onclick="copyEssay()" class="btn-secondary">Copy to Clipboard</button>
+                        <button onclick="printEssay()">Print Essay</button>
+                    </div>
+                `;
+                
+            } catch (error) {
+                essayOutput.innerHTML = `
+                    <div class="placeholder">
+                        <h3 style="color: #dc3545;">Error</h3>
+                        <p>Failed to generate essay. Please try again.</p>
+                    </div>
+                `;
+                console.error('Error:', error);
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.textContent = 'Generate Essay';
+            }
+        });
+
+        function copyEssay() {
+            const essayContent = document.getElementById('essayOutput');
+            const textContent = essayContent.innerText;
+            
+            navigator.clipboard.writeText(textContent).then(() => {
+                alert('Essay copied to clipboard!');
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        }
+
+        function printEssay() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
